@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="茸事台">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="icon" href="./app-icon.jpg">
+<title>茸事台</title>
+<style>
+:root {
+  --primary: #4A8C3F;
+  --primary-light: #6BAF55;
+  --primary-dark: #356B2C;
+  --primary-pale: #E8F5E0;
+  --red: #C85A4A;
+  --orange: #C8843A;
+  --green: #4A8C3F;
+  --amber: #B8952E;
+  --wood-dark: #5D4335;
+  --wood: #8B6F5C;
+  --wood-light: #C4A88C;
+  --wood-pale: #E8DCCF;
+  --cream: #FAF6EE;
+  --warm-white: #FFFBF5;
+  --gray1: #8D7B6D;
+  --gray2: #A89888;
+  --gray3: #C4B8A8;
+  --gray4: #D7CFC3;
+  --gray5: #E8E0D5;
+  --gray6: #F2ECE2;
+  --bg: #F5F0E6;
+  --card: #FFFBF5;
+  --text: #3E2723;
+  --text2: #5D4037;
+  --text3: #8D7B6D;
+  --separator: #E5DDD0;
+  --shadow: 0 1px 3px rgba(62,39,35,0.06);
+  --shadow-lg: 0 4px 16px rgba(74,140,63,0.18);
+  --radius: 13px;
+  --tab-height: 83px;
+  --nav-height: 44px;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+  --content-pb: calc(var(--tab-height) + var(--safe-bottom) + 20px);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'PingFang SC', sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;font-family:var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(139,111,92,0.015) 3px, rgba(139,111,92,0.015) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(139,111,92,0.01) 40px, rgba(139,111,92,0.01) 41px);
+}
+#app{height:100%;display:flex;flex-direction:column;position:relative;}
+#content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0 16px;padding-bottom:var(--content-pb);}
+
+/* Status Bar */
+.status-bar{height:44px;background:linear-gradient(180deg, #E8DCCF 0%, #F5F0E6 100%);display:flex;align-items:center;justify-content:center;padding-bottom:0;font-size:15px;font-weight:600;letter-spacing:-0.2px;position:sticky;top:0;z-index:10;color:var(--wood-dark);border-bottom:1px solid var(--wood-pale);gap:8px;}
+.status-bar img{width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,0.15);}
+
+/* Section Header */
+.section-header{margin-top:20px;margin-bottom:10px;font-size:22px;font-weight:700;letter-spacing:-0.3px;color:var(--wood-dark);display:flex;align-items:center;gap:8px;}
+.section-header::before{content:'';display:inline-block;width:4px;height:22px;background:var(--primary);border-radius:2px;}
+.section-subheader{margin-top:16px;margin-bottom:8px;font-size:17px;font-weight:600;color:var(--wood);padding-left:2px;}
+/* Sub-section title — for merged work tab */
+.sub-section-title{font-size:18px;font-weight:700;color:var(--wood);margin:0 0 8px 0;padding:6px 12px;background:linear-gradient(135deg, rgba(74,140,63,0.08) 0%, rgba(74,140,63,0.02) 100%);border-radius:8px;display:flex;align-items:center;gap:8px;}
+/* Section divider */
+.section-divider{height:1px;background:linear-gradient(90deg, transparent, var(--brown-light), transparent);margin:24px 0 20px 0;}
+/* Info card — vertical replacement for horizontal section-desc */
+.info-card{background:var(--card);border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow);border-left:4px solid var(--primary);}
+.info-card-title{font-size:14px;font-weight:600;color:var(--wood);margin-bottom:8px;}
+.info-card-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.info-card-tag{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:16px;font-size:13px;font-weight:500;background:var(--bg);color:var(--brown);border:1px solid var(--brown-light);}
+/* Row edit hint arrow — shown on all row items */
+.row-content{cursor:pointer;position:relative;padding-right:18px;}
+.row-content::after{content:'›';position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px;color:var(--text3);opacity:0.35;font-weight:300;line-height:1;}
+.row-item:hover .row-content::after{opacity:0.7;color:var(--primary);}
+
+/* Card */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--separator);background-image:linear-gradient(135deg, rgba(232,220,207,0.08) 0%, transparent 50%);}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.card-title{font-size:17px;font-weight:600;color:var(--wood-dark);}
+.card-meta{font-size:13px;color:var(--text3);}
+.card-body{font-size:15px;color:var(--text2);line-height:1.5;}
+.card-actions{display:flex;gap:10px;margin-top:10px;}
+
+/* Tag / Badge */
+.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600;line-height:1.6;}
+.tag-pet{background:#FDE8D0;color:#8B5E2F;}
+.tag-home-goods{background:#E0E8F0;color:#4A6278;}
+.tag-stationery{background:#E8E0F0;color:#6B4A8B;}
+.tag-daily{background:#D1F2EB;color:#117A65;}
+.tag-beauty{background:#FADBD8;color:#A0403A;}
+.tag-fragrance{background:#FCF0D8;color:#8B6914;}
+.tag-food{background:#D4EDDA;color:#2D6A3F;}
+.tag-done{background:#D4EDDA;color:#2D6A3F;}
+.tag-pending{background:#FDE8D0;color:#8B5E2F;}
+.tag-income{background:#D4EDDA;color:#2D6A3F;}
+.tag-expense{background:#FADBD8;color:#A0403A;}
+.tag-expiry-warn{background:#FDE8D0;color:#8B5E2F;}
+.tag-expiry-danger{background:#FADBD8;color:#A0403A;}
+
+/* Row Item */
+.row-item{display:flex;align-items:center;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--separator);cursor:pointer;transition:background 0.15s;}
+.row-item:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+.row-item:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none;}
+.row-item:only-child{border-radius:var(--radius);border-bottom:none;}
+.row-item:active{background:var(--primary-pale);}
+.row-content{flex:1;min-width:0;}
+.row-title{font-size:16px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row-subtitle{font-size:13px;color:var(--gray1);margin-top:2px;}
+.row-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.row-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--gray3);display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;font-size:13px;color:transparent;}
+.row-check.checked{background:var(--primary);border-color:var(--primary);color:white;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 18px;border-radius:20px;font-size:15px;font-weight:500;border:none;cursor:pointer;transition:all 0.15s;font-family:var(--font);min-height:36px;gap:4px;}
+.btn:active{opacity:0.7;transform:scale(0.97);}
+.btn-primary{background:var(--primary);color:white;box-shadow:0 2px 8px rgba(74,140,63,0.25);}
+.btn-danger{background:transparent;color:var(--red);}
+.btn-outline{background:transparent;border:1.5px solid var(--gray4);color:var(--text2);}
+.btn-sm{padding:5px 14px;font-size:13px;min-height:30px;}
+.btn-block{width:100%;justify-content:center;}
+.btn-ghost{background:transparent;color:var(--primary);padding:8px 12px;}
+
+/* FAB */
+.fab{position:sticky;bottom:16px;display:flex;justify-content:center;margin-top:8px;margin-bottom:8px;z-index:5;}
+.fab-btn{width:48px;height:48px;border-radius:50%;background:var(--primary);color:white;border:none;font-size:24px;cursor:pointer;box-shadow:var(--shadow-lg);transition:all 0.2s;display:flex;align-items:center;justify-content:center;}
+.fab-btn:active{transform:scale(0.9);opacity:0.8;}
+
+/* Modal Overlay */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(47,28,18,0.45);z-index:100;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.active{display:flex;}
+.modal-sheet{background:var(--card);width:100%;max-width:500px;border-radius:16px 16px 0 0;max-height:85vh;overflow-y:auto;padding:20px 20px calc(var(--safe-bottom) + 20px);animation:slideUp 0.3s ease;border-top:3px solid var(--primary);}
+@keyframes slideUp{from{transform:translateY(100%);} to{transform:translateY(0);}}
+.modal-title{font-size:18px;font-weight:700;text-align:center;margin-bottom:20px;color:var(--wood-dark);}
+.modal-close{position:absolute;top:16px;right:16px;width:30px;height:30px;border-radius:50%;background:var(--gray6);border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text2);}
+
+/* Form */
+.form-group{margin-bottom:16px;}
+.form-label{font-size:13px;font-weight:600;color:var(--wood);margin-bottom:6px;letter-spacing:0.3px;}
+.form-input,.form-select,.form-textarea{width:100%;padding:12px 14px;border:1.5px solid var(--gray4);border-radius:10px;font-size:16px;font-family:var(--font);background:var(--gray6);color:var(--text);outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238D7B6D' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-pale);}
+.form-textarea{min-height:80px;resize:vertical;}
+.form-actions{display:flex;gap:12px;margin-top:20px;}
+.form-actions .btn{flex:1;text-align:center;}
+
+/* Segmented Control */
+.segments{display:flex;background:var(--gray5);border-radius:9px;padding:2px;margin-bottom:16px;}
+.segment{flex:1;text-align:center;padding:8px 0;border-radius:7px;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;color:var(--text3);}
+.segment.active{background:var(--primary-pale);color:var(--primary-dark);font-weight:600;box-shadow:0 1px 3px rgba(74,140,63,0.15);}
+
+/* Tab Bar */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(0deg, #EDE4D5 0%, #F8F3E8 100%);border-top:1px solid var(--wood-pale);display:flex;z-index:50;padding-bottom:var(--safe-bottom);backdrop-filter:blur(10px);}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px 4px;cursor:pointer;transition:all 0.15s;color:var(--gray1);min-height:49px;}
+.tab.active{color:var(--primary-dark);}
+.tab:active{opacity:0.7;}
+.tab-icon{font-size:22px;margin-bottom:2px;line-height:1;}
+.tab-label{font-size:10px;font-weight:600;line-height:1.2;text-align:center;white-space:nowrap;}
+.tab-badge{position:absolute;top:4px;right:calc(50% - 20px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:white;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;}
+
+/* View */
+.view{display:none;}
+.view.active{display:block;}
+
+/* Empty State */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.5;}
+.empty-text{font-size:15px;line-height:1.5;}
+
+/* Category Select Rows */
+.cat-select-row{cursor:pointer;transition:all 0.15s;}
+.cat-select-row.cat-active{background:linear-gradient(90deg, var(--primary-pale) 0%, var(--card) 100%);border-left:3px solid var(--primary);}
+.cat-count{background:var(--gray5);color:var(--text3);border-radius:12px;padding:2px 10px;font-size:13px;font-weight:600;min-width:28px;text-align:center;}
+
+/* Swipe Actions */
+.swipe-row{position:relative;overflow:hidden;}
+.swipe-row .swipe-bg{position:absolute;right:0;top:0;bottom:0;width:80px;display:flex;align-items:center;justify-content:center;background:var(--red);color:white;font-size:14px;font-weight:600;cursor:pointer;opacity:0;transition:opacity 0.2s;}
+
+/* History Section */
+.history-toggle{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--primary);cursor:pointer;padding:10px 0;font-weight:600;}
+.history-section{display:none;}
+.history-section.open{display:block;}
+.done-item .row-title{text-decoration:line-through;color:var(--text3);opacity:0.7;}
+
+/* Date Input */
+input[type="date"]{position:relative;color-scheme:light;-webkit-appearance:none;min-height:44px;}
+input[type="date"]::-webkit-calendar-picker-indicator{position:absolute;right:8px;top:50%;transform:translateY(-50%);}
+
+/* Category chips */
+.cat-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.cat-chip{padding:8px 16px;border-radius:20px;font-size:14px;border:1.5px solid var(--gray4);cursor:pointer;transition:all 0.2s;background:var(--bg);color:var(--text2);}
+.cat-chip.selected{border-color:var(--primary);background:var(--primary-pale);color:var(--primary-dark);font-weight:600;}
+
+/* Summary Card */
+.summary-row{display:flex;justify-content:space-around;padding:16px 0;text-align:center;}
+.summary-item{flex:1;}
+.summary-value{font-size:28px;font-weight:700;letter-spacing:-1px;}
+.summary-label{font-size:12px;color:var(--text3);margin-top:4px;}
+.summary-value.income{color:var(--primary);}
+.summary-value.expense{color:#C85A4A;}
+
+/* iPad adaptation */
+
+/* Finance - Piggy Style */
+.finance-header{display:flex;align-items:center;gap:10px;margin:16px 0 12px;}
+.finance-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,0.12);}
+.finance-title{font-size:20px;font-weight:700;color:var(--wood-dark);}
+.finance-greeting{font-size:13px;color:var(--gray1);margin-left:auto;}
+
+.finance-card{background:linear-gradient(135deg, #6B3A4A 0%, #8B5E6B 50%, #A87B86 100%);border-radius:16px;padding:20px 16px;color:white;box-shadow:0 4px 16px rgba(107,58,74,0.25);margin-bottom:16px;}
+.finance-card-label{font-size:12px;opacity:0.85;margin-bottom:4px;}
+.finance-card-amount{font-size:32px;font-weight:700;letter-spacing:-0.5px;margin-bottom:14px;}
+.finance-card-row{display:flex;gap:16px;}
+.finance-card-item{flex:1;background:rgba(255,255,255,0.12);border-radius:10px;padding:10px 0;text-align:center;}
+.finance-card-item-label{font-size:11px;opacity:0.8;margin-bottom:2px;}
+.finance-card-item-value{font-size:15px;font-weight:600;}
+.finance-card-item-value.income{color:#B8F0C8;}
+.finance-card-item-value.expense{color:#FFD1D1;}
+
+.finance-budget{margin-bottom:16px;}
+.finance-budget-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:13px;}
+.finance-budget-label{color:var(--wood);font-weight:600;}
+.finance-budget-value{color:var(--primary);font-weight:600;}
+.finance-budget-bar{height:8px;border-radius:4px;background:var(--gray5);overflow:hidden;}
+.finance-budget-fill{height:100%;border-radius:4px;background:linear-gradient(90deg, var(--primary) 0%, #6B8E3F 100%);transition:width 0.3s;}
+
+.finance-btn-row{display:flex;gap:12px;margin-bottom:16px;}
+.finance-btn{flex:1;padding:14px 0;border-radius:14px;font-size:15px;font-weight:600;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all 0.15s;}
+.finance-btn:active{transform:scale(0.97);}
+.finance-btn-expense{background:linear-gradient(135deg, #C85A4A 0%, #D97A6A 100%);color:white;box-shadow:0 2px 8px rgba(200,90,74,0.25);}
+.finance-btn-income{background:linear-gradient(135deg, #5A9E4A 0%, #7BB86B 100%);color:white;box-shadow:0 2px 8px rgba(90,158,74,0.25);}
+
+.finance-grid-title{font-size:14px;font-weight:600;color:var(--wood);margin:16px 0 10px;padding-left:2px;}
+.finance-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+.finance-grid-item{background:var(--card);border-radius:12px;padding:12px 4px;text-align:center;cursor:pointer;transition:all 0.15s;border:1px solid var(--separator);}
+.finance-grid-item:active{background:var(--primary-pale);transform:scale(0.95);}
+.finance-grid-icon{font-size:22px;margin-bottom:4px;}
+.finance-grid-name{font-size:12px;color:var(--text2);font-weight:500;}
+
+.finance-records-title{font-size:14px;font-weight:600;color:var(--wood);margin:16px 0 10px;padding-left:2px;}
+.finance-record-item{display:flex;align-items:center;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--separator);cursor:pointer;transition:background 0.15s;}
+.finance-record-item:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+.finance-record-item:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none;}
+.finance-record-item:only-child{border-radius:var(--radius);border-bottom:none;}
+.finance-record-item:active{background:var(--primary-pale);}
+.finance-record-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;margin-right:12px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.12);}
+.finance-record-info{flex:1;min-width:0;}
+.finance-record-name{font-size:15px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.finance-record-meta{font-size:12px;color:var(--gray1);margin-top:2px;}
+.finance-record-amount{font-size:16px;font-weight:600;flex-shrink:0;margin-left:8px;}
+.finance-record-amount.income{color:var(--green);}
+.finance-record-amount.expense{color:var(--red);}
+
+.finance-cat-row{display:flex;align-items:center;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--separator);}
+.finance-cat-row:first-child{border-radius:var(--radius) var(--radius) 0 0;}
+.finance-cat-row:last-child{border-radius:0 0 var(--radius) var(--radius);border-bottom:none;}
+.finance-cat-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;margin-right:10px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,0.12);}
+.finance-cat-name{flex:1;font-size:15px;color:var(--text);}
+.finance-cat-tag{font-size:11px;padding:2px 8px;border-radius:10px;font-weight:600;}
+.finance-cat-tag.income{background:#D4EDDA;color:#2D6A3F;}
+.finance-cat-tag.expense{background:#FADBD8;color:#A0403A;}
+
+@media (min-width:768px){
+  #content{max-width:600px;margin:0 auto;}
+  .modal-sheet{max-width:500px;border-radius:20px;}
+  .tab-bar{justify-content:center;max-width:600px;left:50%;transform:translateX(-50%);border-radius:20px 20px 0 0;}
+}
+
+/* Scrollbar */
+#content::-webkit-scrollbar{width:0;}
+
+/* Animations */
+@keyframes checkPop{0%{transform:scale(0.8);} 50%{transform:scale(1.2);} 100%{transform:scale(1);}}
+.row-check.checked{animation:checkPop 0.25s ease;}
+
+/* Amount input special */
+.amount-input{font-size:24px;font-weight:700;text-align:center;letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Status Bar -->
+  <div class="status-bar"><img src="./app-icon.jpg" alt="icon">茸事台</div>
+
+  <!-- Content Area -->
+  <div id="content"></div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar" id="tabBar">
+    <div class="tab active" data-tab="0">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">工作</span>
+    </div>
+    <div class="tab" data-tab="1">
+      <span class="tab-icon">✅</span>
+      <span class="tab-label">打卡</span>
+    </div>
+    <div class="tab" data-tab="2">
+      <span class="tab-icon">💰</span>
+      <span class="tab-label">记账</span>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-sheet" id="modalSheet"></div>
+  </div>
+</div>
+
+<script>
+// ==================== 数据存储引擎 ====================
+const STORAGE_KEY = 'kkv_manager_data_v2';
+
+let appData = {
+  // 板块1: 工作事项
+  workTasks: [],
+  workCategories: ['理货','补货','陈列','卫生','交接班','临时任务'],
+  workFilterCategory: '全部',
+
+  // 子板块2: 开样管理
+  completedSamples: [],
+  pendingSamples: [],
+
+  // 子板块3: 商品效期
+  expiryProducts: [],
+
+  // 板块4: 打卡专区
+  appCheckins: [],
+  reminders: [],
+
+  // 板块5: 记账本
+  financeRecords: [],
+  financeCategories: [
+    { id: 'fc1', name: '餐饮', type: '支出' },
+    { id: 'fc2', name: '交通', type: '支出' },
+    { id: 'fc3', name: '购物', type: '支出' },
+    { id: 'fc4', name: '住房', type: '支出' },
+    { id: 'fc5', name: '娱乐', type: '支出' },
+    { id: 'fc6', name: '医疗', type: '支出' },
+    { id: 'fc7', name: '工资', type: '收入' },
+    { id: 'fc8', name: '兼职', type: '收入' },
+    { id: 'fc9', name: '理财', type: '收入' },
+    { id: 'fc10', name: '其他', type: '收入' }
+  ]
+};
+
+function generateId() { return 'id_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9); }
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      appData = { ...appData, ...parsed };
+    }
+  } catch(e) { console.error('Load error:', e); }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  } catch(e) { console.error('Save error:', e); }
+}
+
+// ==================== UI 工具 ====================
+const content = document.getElementById('content');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalSheet = document.getElementById('modalSheet');
+let currentTab = 0;
+let modalCallback = null;
+
+function switchTab(index) {
+  currentTab = index;
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === index));
+  renderCurrentView();
+  content.scrollTop = 0;
+}
+
+function openModal(html, callback) {
+  modalSheet.innerHTML = html;
+  modalOverlay.classList.add('active');
+  modalCallback = callback || null;
+  // 绑定关闭
+  const closeBtn = modalSheet.querySelector('.modal-close');
+  if (closeBtn) closeBtn.onclick = closeModal;
+}
+
+function closeModal(data) {
+  modalOverlay.classList.remove('active');
+  modalSheet.innerHTML = '';
+  if (modalCallback) modalCallback(data);
+  modalCallback = null;
+}
+
+function showToast(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;top:60px;left:50%;transform:translateX(-50%);background:var(--wood-dark);color:#FFFBF5;padding:10px 24px;border-radius:20px;font-size:14px;z-index:200;opacity:0;transition:opacity 0.3s;pointer-events:none;box-shadow:0 4px 12px rgba(62,39,35,0.25);';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  requestAnimationFrame(() => { toast.style.opacity = '1'; });
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 300);
+  }, 1800);
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function formatDateTime(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+function getDaysUntil(dateStr) {
+  const target = new Date(dateStr);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  target.setHours(0,0,0,0);
+  return Math.ceil((target - now) / (1000*60*60*24));
+}
+
+// ==================== Tab 1: 工作事项 ====================
+function renderWorkTasks() {
+  const filter = appData.workFilterCategory || '全部';
+  let activeTasks, doneTasks;
+  if (filter === '全部') {
+    activeTasks = appData.workTasks.filter(t => !t.completed);
+    doneTasks = appData.workTasks.filter(t => t.completed);
+  } else {
+    activeTasks = appData.workTasks.filter(t => !t.completed && t.category === filter);
+    doneTasks = appData.workTasks.filter(t => t.completed && t.category === filter);
+  }
+
+  let html = '<div class="sub-section-title">📋 工作事项</div>';
+
+  // Category vertical list
+  html += '<div class="card" style="padding:0;">';
+
+  // "全部" row
+  const allActive = appData.workTasks.filter(t => !t.completed).length;
+  html += `<div class="row-item cat-select-row${filter==='全部'?' cat-active':''}" onclick="selectWorkCategory('全部')">
+    <div class="row-content"><div class="row-title">📌 全部</div></div>
+    <div class="row-right"><span class="cat-count">${allActive}</span></div>
+  </div>`;
+
+  appData.workCategories.forEach(cat => {
+    const count = appData.workTasks.filter(t => !t.completed && t.category === cat).length;
+    html += `<div class="row-item cat-select-row${filter===cat?' cat-active':''}" style="position:relative;">
+      <div class="row-content" onclick="selectWorkCategory('${escAttr(cat)}')">
+        <div class="row-title">${catIcons[cat] || '📋'} ${escHtml(cat)}</div>
+      </div>
+      <div class="row-right">
+        <span class="cat-count">${count}</span>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();editWorkCategory('${escAttr(cat)}')" style="padding:4px 8px;font-size:12px;">✎</button>
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteWorkCategory('${escAttr(cat)}')" style="padding:4px 8px;font-size:12px;">✕</button>
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Add category button
+  html += '<div style="text-align:center;margin:8px 0;"><button class="btn btn-outline btn-sm" onclick="addWorkCategory()">+ 新增分类</button></div>';
+
+  // Task list for current filter
+  html += '<div class="section-subheader">' + filter + ' · 进行中 (' + activeTasks.length + ')</div>';
+
+  if (activeTasks.length === 0 && doneTasks.length === 0) {
+    html += '<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">暂无工作任务<br>点击下方 + 添加</div></div>';
+  } else {
+    if (activeTasks.length > 0) {
+      html += '<div class="card" style="padding:0;">';
+      activeTasks.sort((a,b) => b.createdAt - a.createdAt).forEach(task => {
+        html += renderWorkTaskRow(task);
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="empty-state" style="padding:16px;"><div class="empty-text">当前分类无进行中任务</div></div>';
+    }
+
+    if (doneTasks.length > 0) {
+      html += '<div class="history-toggle" onclick="toggleHistory(\'workHistory\')">📋 已完成任务 (' + doneTasks.length + ') <span style="font-size:12px;">▾</span></div>';
+      html += '<div class="history-section" id="workHistory">';
+      html += '<div class="card" style="padding:0;">';
+      doneTasks.sort((a,b) => (b.completedAt||0) - (a.completedAt||0)).forEach(task => {
+        html += renderWorkTaskRow(task);
+      });
+      html += '</div></div>';
+    }
+  }
+
+  html += '<div style="text-align:center;margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="addWorkTask()">+ 新增工作项</button></div>';
+
+  return html;
+}
+
+const catIcons = { '理货':'📦', '补货':'🔄', '陈列':'🎨', '卫生':'🧹', '交接班':'🔄', '临时任务':'⚡' };
+
+function renderWorkTaskRow(task) {
+  const doneClass = task.completed ? ' done-item' : '';
+  return `
+    <div class="row-item${doneClass}">
+      <div class="row-check${task.completed ? ' checked' : ''}" onclick="event.stopPropagation();toggleWorkTask('${task.id}')">
+        ${task.completed ? '✓' : ''}
+      </div>
+      <div class="row-content" onclick="editWorkTask('${task.id}')">
+        <div class="row-title">${task.category ? '<span style="font-size:11px;color:var(--primary);margin-right:4px;">[' + escHtml(task.category) + ']</span>' : ''}${escHtml(task.title)}</div>
+        ${task.note ? '<div class="row-subtitle">' + escHtml(task.note) + '</div>' : ''}
+        <div class="row-subtitle">${task.completed ? '完成于 ' + formatDateTime(task.completedAt) : '创建于 ' + formatDateTime(task.createdAt)}</div>
+      </div>
+      <div class="row-right">
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteWorkTask('${task.id}')">删除</button>
+      </div>
+    </div>`;
+}
+
+function selectWorkCategory(cat) {
+  appData.workFilterCategory = cat;
+  saveData();
+  renderWorkSection();
+}
+
+function addWorkTask() {
+  const filter = appData.workFilterCategory || '全部';
+  const catOptions = ['全部'].concat(appData.workCategories).map(c =>
+    '<option value="' + escAttr(c) + '"' + (c === filter && c !== '全部' ? ' selected' : '') + '>' + c + '</option>'
+  ).join('');
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增工作项</div>
+    <div class="form-group">
+      <div class="form-label">工作分类</div>
+      <select class="form-select" id="modTaskCat">${catOptions}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">工作内容</div>
+      <input class="form-input" id="modTaskTitle" placeholder="输入具体工作内容">
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注（选填）</div>
+      <textarea class="form-textarea" id="modTaskNote" placeholder="添加备注说明..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modTaskSave">保存</button>
+    </div>
+  `;
+  openModal(html, (data) => {
+    if (data && data.title) {
+      const cat = (data.category === '全部' || !data.category) ? '' : data.category;
+      appData.workTasks.push({
+        id: generateId(),
+        title: data.title,
+        category: cat,
+        note: data.note || '',
+        completed: false,
+        createdAt: Date.now(),
+        completedAt: null
+      });
+      saveData();
+      renderWorkSection();
+      showToast('工作项已添加');
+    }
+  });
+  setTimeout(() => {
+    const saveBtn = document.getElementById('modTaskSave');
+    const titleInp = document.getElementById('modTaskTitle');
+    const noteInp = document.getElementById('modTaskNote');
+    const catInp = document.getElementById('modTaskCat');
+    if (saveBtn) saveBtn.onclick = () => {
+      if (!titleInp.value.trim()) { showToast('请输入工作内容'); return; }
+      closeModal({ title: titleInp.value.trim(), category: catInp.value, note: noteInp.value.trim() });
+    };
+  }, 100);
+}
+
+function editWorkTask(id) {
+  const task = appData.workTasks.find(t => t.id === id);
+  if (!task) return;
+  const catOptions = ['全部'].concat(appData.workCategories).map(c =>
+    '<option value="' + escAttr(c) + '"' + (c === (task.category || '全部') ? ' selected' : '') + '>' + c + '</option>'
+  ).join('');
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑工作项</div>
+    <div class="form-group">
+      <div class="form-label">工作分类</div>
+      <select class="form-select" id="modTaskCat">${catOptions}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">工作内容</div>
+      <input class="form-input" id="modTaskTitle" value="${escAttr(task.title)}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注</div>
+      <textarea class="form-textarea" id="modTaskNote">${escHtml(task.note || '')}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modTaskSave">保存</button>
+    </div>
+  `;
+  openModal(html, (data) => {
+    if (data && data.title) {
+      task.title = data.title;
+      task.category = (data.category === '全部' || !data.category) ? '' : data.category;
+      task.note = data.note || '';
+      saveData();
+      renderWorkSection();
+      showToast('已更新');
+    }
+  });
+  setTimeout(() => {
+    const saveBtn = document.getElementById('modTaskSave');
+    const titleInp = document.getElementById('modTaskTitle');
+    const noteInp = document.getElementById('modTaskNote');
+    const catInp = document.getElementById('modTaskCat');
+    if (saveBtn) saveBtn.onclick = () => {
+      if (!titleInp.value.trim()) { showToast('请输入工作内容'); return; }
+      closeModal({ title: titleInp.value.trim(), category: catInp.value, note: noteInp.value.trim() });
+    };
+  }, 100);
+}
+
+function addWorkCategory() {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增工作分类</div>
+    <div class="form-group"><div class="form-label">分类名称</div><input class="form-input" id="modCatName" placeholder="如：盘点、培训、巡检"></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modCatSave">保存</button></div>
+  `;
+  openModal(html, (d) => {
+    if (d && d.name && !appData.workCategories.includes(d.name)) {
+      appData.workCategories.push(d.name);
+      saveData(); renderWorkSection(); showToast('分类已添加');
+    } else if (d && d.name) {
+      showToast('该分类已存在');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('modCatSave').onclick = () => {
+      const n = document.getElementById('modCatName').value.trim();
+      if (!n) { showToast('请输入分类名称'); return; }
+      closeModal({ name: n });
+    };
+  }, 100);
+}
+
+function editWorkCategory(oldName) {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑工作分类</div>
+    <div class="form-group"><div class="form-label">分类名称</div><input class="form-input" id="modCatName" value="${escAttr(oldName)}"></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modCatSave">保存</button></div>
+  `;
+  openModal(html, (d) => {
+    if (d && d.name && d.name !== oldName) {
+      const idx = appData.workCategories.indexOf(oldName);
+      if (idx !== -1) {
+        // Also rename in existing tasks
+        appData.workTasks.forEach(t => { if (t.category === oldName) t.category = d.name; });
+        appData.workCategories[idx] = d.name;
+        saveData(); renderWorkSection(); showToast('已更新');
+      }
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('modCatSave').onclick = () => {
+      const n = document.getElementById('modCatName').value.trim();
+      if (!n) { showToast('请输入分类名称'); return; }
+      closeModal({ name: n });
+    };
+  }, 100);
+}
+
+function deleteWorkCategory(name) {
+  if (confirm('确定删除分类「' + name + '」吗？（该分类下的任务不会被删除）')) {
+    appData.workCategories = appData.workCategories.filter(c => c !== name);
+    if (appData.workFilterCategory === name) appData.workFilterCategory = '全部';
+    saveData(); renderWorkSection(); showToast('分类已删除');
+  }
+}
+
+function deleteWorkTask(id) {
+  if (confirm('确定要删除这条工作项吗？')) {
+    appData.workTasks = appData.workTasks.filter(t => t.id !== id);
+    saveData();
+    renderWorkSection();
+    showToast('已删除');
+  }
+}
+
+function toggleWorkTask(id) {
+  const task = appData.workTasks.find(t => t.id === id);
+  if (task) {
+    task.completed = !task.completed;
+    task.completedAt = task.completed ? Date.now() : null;
+    saveData();
+    renderWorkSection();
+    showToast(task.completed ? '已标记完成' : '已恢复未完成');
+  }
+}
+
+function toggleHistory(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+// ==================== Tab 2: 开样管理 ====================
+function renderSamples() {
+  let html = '<div class="sub-section-title">🧴 开样管理</div>';
+
+  const compCount = appData.completedSamples.length;
+  const pendCount = appData.pendingSamples.length;
+
+  // 状态概览
+  html += '<div class="card"><div class="summary-row">';
+  html += '<div class="summary-item"><div class="summary-value" style="color:var(--green);">' + compCount + '</div><div class="summary-label">已完成开样</div></div>';
+  html += '<div class="summary-item"><div class="summary-value" style="color:var(--orange);">' + pendCount + '</div><div class="summary-label">待开样</div></div>';
+  html += '</div></div>';
+
+  // 已完成开样
+  html += '<div class="section-subheader">✅ 日常开样定量已完成</div>';
+  if (compCount === 0) {
+    html += '<div class="empty-state" style="padding:20px;"><div class="empty-text">暂无已完成开样商品</div></div>';
+  } else {
+    html += '<div class="card" style="padding:0;">';
+    appData.completedSamples.sort((a,b) => b.createdAt - a.createdAt).forEach(s => {
+      html += renderSampleRow(s, 'completed');
+    });
+    html += '</div>';
+  }
+
+  // 待开样商品清单
+  html += '<div class="section-subheader">📋 待开样商品清单</div>';
+  if (pendCount === 0) {
+    html += '<div class="empty-state" style="padding:20px;"><div class="empty-text">暂无待开样商品<br>点击下方 + 添加</div></div>';
+  } else {
+    html += '<div class="card" style="padding:0;">';
+    appData.pendingSamples.sort((a,b) => b.createdAt - a.createdAt).forEach(s => {
+      html += renderSampleRow(s, 'pending');
+    });
+    html += '</div>';
+  }
+
+  html += '<div style="text-align:center;margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="addSample()">+ 新增开样商品</button></div>';
+
+  return html;
+}
+
+function renderSampleRow(sample, type) {
+  const tag = type === 'completed' ? '<span class="tag tag-done">已完成</span>' : '<span class="tag tag-pending">待开样</span>';
+  return `
+    <div class="row-item">
+      <div class="row-content" onclick="editSample('${sample.id}', '${type}')">
+        <div class="row-title">${escHtml(sample.name)}</div>
+        ${sample.note ? '<div class="row-subtitle">' + escHtml(sample.note) + '</div>' : ''}
+        <div class="row-subtitle">添加于 ${formatDate(sample.createdAt)}</div>
+      </div>
+      <div class="row-right">
+        ${tag}
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleSampleStatus('${sample.id}', '${type}')">${type === 'pending' ? '✓完成' : '↩恢复'}</button>
+        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteSample('${sample.id}', '${type}')">删除</button>
+      </div>
+    </div>`;
+}
+
+function addSample() {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增开样商品</div>
+    <div class="form-group">
+      <div class="form-label">商品名称</div>
+      <input class="form-input" id="modSampleName" placeholder="输入商品名称">
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注（选填）</div>
+      <textarea class="form-textarea" id="modSampleNote" placeholder="添加备注说明..."></textarea>
+    </div>
+    <div class="form-group">
+      <div class="form-label">开样状态</div>
+      <div class="segments">
+        <div class="segment active" data-val="pending" id="segPending">待开样</div>
+        <div class="segment" data-val="completed" id="segCompleted">已完成</div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modSampleSave">保存</button>
+    </div>
+  `;
+  let status = 'pending';
+  openModal(html, (data) => {
+    if (data && data.name) {
+      const list = status === 'completed' ? appData.completedSamples : appData.pendingSamples;
+      list.push({
+        id: generateId(),
+        name: data.name,
+        note: data.note || '',
+        createdAt: Date.now()
+      });
+      saveData();
+      renderWorkSection();
+      showToast('商品已添加');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('segPending').onclick = function() {
+      document.getElementById('segPending').classList.add('active');
+      document.getElementById('segCompleted').classList.remove('active');
+      status = 'pending';
+    };
+    document.getElementById('segCompleted').onclick = function() {
+      document.getElementById('segCompleted').classList.add('active');
+      document.getElementById('segPending').classList.remove('active');
+      status = 'completed';
+    };
+    document.getElementById('modSampleSave').onclick = () => {
+      const n = document.getElementById('modSampleName').value.trim();
+      if (!n) { showToast('请输入商品名称'); return; }
+      closeModal({ name: n, note: document.getElementById('modSampleNote').value.trim() });
+    };
+  }, 100);
+}
+
+function editSample(id, type) {
+  const list = type === 'completed' ? appData.completedSamples : appData.pendingSamples;
+  const item = list.find(s => s.id === id);
+  if (!item) return;
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑开样商品</div>
+    <div class="form-group">
+      <div class="form-label">商品名称</div>
+      <input class="form-input" id="modSampleName" value="${escAttr(item.name)}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注</div>
+      <textarea class="form-textarea" id="modSampleNote">${escHtml(item.note || '')}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modSampleSave">保存</button>
+    </div>
+  `;
+  openModal(html, (data) => {
+    if (data && data.name) {
+      item.name = data.name;
+      item.note = data.note || '';
+      saveData();
+      renderWorkSection();
+      showToast('已更新');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('modSampleSave').onclick = () => {
+      const n = document.getElementById('modSampleName').value.trim();
+      if (!n) { showToast('请输入商品名称'); return; }
+      closeModal({ name: n, note: document.getElementById('modSampleNote').value.trim() });
+    };
+  }, 100);
+}
+
+function toggleSampleStatus(id, type) {
+  if (type === 'pending') {
+    const item = appData.pendingSamples.find(s => s.id === id);
+    if (item) {
+      appData.pendingSamples = appData.pendingSamples.filter(s => s.id !== id);
+      appData.completedSamples.push(item);
+      saveData();
+      renderWorkSection();
+      showToast('已标记为完成');
+    }
+  } else {
+    const item = appData.completedSamples.find(s => s.id === id);
+    if (item) {
+      appData.completedSamples = appData.completedSamples.filter(s => s.id !== id);
+      appData.pendingSamples.push(item);
+      saveData();
+      renderWorkSection();
+      showToast('已恢复为待开样');
+    }
+  }
+}
+
+function deleteSample(id, type) {
+  if (confirm('确定要删除该商品吗？')) {
+    if (type === 'completed') {
+      appData.completedSamples = appData.completedSamples.filter(s => s.id !== id);
+    } else {
+      appData.pendingSamples = appData.pendingSamples.filter(s => s.id !== id);
+    }
+    saveData();
+    renderWorkSection();
+    showToast('已删除');
+  }
+}
+
+// ==================== Tab 3: 商品效期台账 ====================
+function renderExpiryProducts() {
+  const products = appData.expiryProducts;
+  let html = '<div class="sub-section-title">📅 商品效期</div>';
+
+  // Stats
+  const now = new Date(); now.setHours(0,0,0,0);
+  const warn30 = new Date(now.getTime() + 30*24*60*60*1000);
+  const warn90 = new Date(now.getTime() + 90*24*60*60*1000);
+  let expired = 0, warnCount = 0, normal = 0;
+  products.forEach(p => {
+    const d = new Date(p.expiryDate); d.setHours(0,0,0,0);
+    if (d < now) expired++;
+    else if (d <= warn30) warnCount++;
+    else normal++;
+  });
+
+  html += '<div class="card"><div class="summary-row">';
+  html += '<div class="summary-item"><div class="summary-value" style="color:var(--red);">' + expired + '</div><div class="summary-label">已过期</div></div>';
+  html += '<div class="summary-item"><div class="summary-value" style="color:var(--orange);">' + warnCount + '</div><div class="summary-label">30天内临期</div></div>';
+  html += '<div class="summary-item"><div class="summary-value" style="color:var(--green);">' + normal + '</div><div class="summary-label">正常</div></div>';
+  html += '</div></div>';
+
+  if (products.length === 0) {
+    html += '<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">暂无商品效期记录<br>点击下方 + 添加商品</div></div>';
+  } else {
+    // 排序：先过期 > 临期 > 正常
+    const sorted = [...products].sort((a,b) => new Date(a.expiryDate) - new Date(b.expiryDate));
+    html += '<div class="card" style="padding:0;">';
+    sorted.forEach(p => {
+      const days = getDaysUntil(p.expiryDate);
+      let tagClass, tagText;
+      if (days < 0) { tagClass = 'tag-expiry-danger'; tagText = '已过期'; }
+      else if (days <= 30) { tagClass = 'tag-expiry-warn'; tagText = days + '天后到期'; }
+      else if (days <= 90) { tagClass = 'tag-pending'; tagText = days + '天后到期'; }
+      else { tagClass = 'tag-done'; tagText = days + '天后到期'; }
+
+      const catTags = { '宠物': 'tag-pet', '家居': 'tag-home-goods', '文具': 'tag-stationery', '日用': 'tag-daily', '美妆': 'tag-beauty', '香氛': 'tag-fragrance', '食品': 'tag-food' };
+      let catTag = '<span class="tag ' + (catTags[p.category] || 'tag-home-goods') + '">' + escHtml(p.category) + '</span>';
+
+      html += `
+        <div class="row-item">
+          <div class="row-content" onclick="editExpiryProduct('${p.id}')">
+            <div class="row-title">${escHtml(p.name)} ${catTag}</div>
+            <div class="row-subtitle">到期日：${p.expiryDate} &nbsp; <span class="tag ${tagClass}">${tagText}</span></div>
+            ${p.note ? '<div class="row-subtitle">备注：' + escHtml(p.note) + '</div>' : ''}
+          </div>
+          <div class="row-right">
+            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteExpiryProduct('${p.id}')">删除</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  html += '<div style="text-align:center;margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="addExpiryProduct()">+ 新增效期商品</button></div>';
+
+  return html;
+}
+
+function addExpiryProduct() {
+  const today = new Date().toISOString().split('T')[0];
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增商品效期</div>
+    <div class="form-group">
+      <div class="form-label">商品名称 *必填</div>
+      <input class="form-input" id="modExpName" placeholder="输入商品名称">
+    </div>
+    <div class="form-group">
+      <div class="form-label">到期日期 *必填</div>
+      <input type="date" class="form-input" id="modExpDate" value="${today}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">商品大类 *必填</div>
+      <select class="form-select" id="modExpCat">
+        <option value="宠物">宠物</option>
+        <option value="家居">家居</option>
+        <option value="文具">文具</option>
+        <option value="日用">日用</option>
+        <option value="美妆">美妆</option>
+        <option value="香氛">香氛</option>
+        <option value="食品" selected>食品</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注（选填）</div>
+      <textarea class="form-textarea" id="modExpNote" placeholder="如：库存位置、批次号等"></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modExpSave">保存</button>
+    </div>
+  `;
+  let category = '食品';
+  openModal(html, (data) => {
+    if (data) {
+      appData.expiryProducts.push({
+        id: generateId(),
+        name: data.name,
+        expiryDate: data.expiryDate,
+        category: data.category,
+        note: data.note || '',
+        createdAt: Date.now()
+      });
+      saveData();
+      renderWorkSection();
+      showToast('商品已添加');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('modExpCat').onchange = function() { category = this.value; };
+    document.getElementById('modExpSave').onclick = () => {
+      const n = document.getElementById('modExpName').value.trim();
+      const d = document.getElementById('modExpDate').value;
+      if (!n) { showToast('请输入商品名称'); return; }
+      if (!d) { showToast('请选择到期日期'); return; }
+      closeModal({ name: n, expiryDate: d, category: category, note: document.getElementById('modExpNote').value.trim() });
+    };
+  }, 100);
+}
+
+function editExpiryProduct(id) {
+  const p = appData.expiryProducts.find(x => x.id === id);
+  if (!p) return;
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑商品效期</div>
+    <div class="form-group">
+      <div class="form-label">商品名称 *必填</div>
+      <input class="form-input" id="modExpName" value="${escAttr(p.name)}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">到期日期 *必填</div>
+      <input type="date" class="form-input" id="modExpDate" value="${p.expiryDate}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">商品大类 *必填</div>
+      <select class="form-select" id="modExpCat">
+        <option value="宠物"${p.category==='宠物'?' selected':''}>宠物</option>
+        <option value="家居"${p.category==='家居'?' selected':''}>家居</option>
+        <option value="文具"${p.category==='文具'?' selected':''}>文具</option>
+        <option value="日用"${p.category==='日用'?' selected':''}>日用</option>
+        <option value="美妆"${p.category==='美妆'?' selected':''}>美妆</option>
+        <option value="香氛"${p.category==='香氛'?' selected':''}>香氛</option>
+        <option value="食品"${p.category==='食品'?' selected':''}>食品</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注（选填）</div>
+      <textarea class="form-textarea" id="modExpNote">${escHtml(p.note || '')}</textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modExpSave">保存</button>
+    </div>
+  `;
+  let category = p.category;
+  openModal(html, (data) => {
+    if (data) {
+      p.name = data.name; p.expiryDate = data.expiryDate; p.category = data.category; p.note = data.note || '';
+      saveData();
+      renderWorkSection();
+      showToast('已更新');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('modExpCat').onchange = function() { category = this.value; };
+    document.getElementById('modExpSave').onclick = () => {
+      const n = document.getElementById('modExpName').value.trim();
+      const d = document.getElementById('modExpDate').value;
+      if (!n) { showToast('请输入商品名称'); return; }
+      if (!d) { showToast('请选择到期日期'); return; }
+      closeModal({ name: n, expiryDate: d, category: category, note: document.getElementById('modExpNote').value.trim() });
+    };
+  }, 100);
+}
+
+function deleteExpiryProduct(id) {
+  if (confirm('确定要删除该商品效期记录吗？')) {
+    appData.expiryProducts = appData.expiryProducts.filter(p => p.id !== id);
+    saveData();
+    renderWorkSection();
+    showToast('已删除');
+  }
+}
+
+// ==================== Tab 2: 打卡专区 ====================
+function renderCheckins() {
+  let html = '<div class="section-header">打卡专区</div>';
+
+  // ===== APP 打卡 =====
+  html += '<div class="section-subheader">📱 APP 每日打卡</div>';
+  if (appData.appCheckins.length === 0) {
+    html += '<div class="empty-state" style="padding:16px;"><div class="empty-text">暂无打卡项<br>点击下方按钮添加</div></div>';
+  } else {
+    html += '<div class="card" style="padding:0;">';
+    appData.appCheckins.sort((a,b) => b.createdAt - a.createdAt).forEach(c => {
+      html += `
+        <div class="row-item">
+          <div class="row-check${c.completed ? ' checked' : ''}" onclick="event.stopPropagation();toggleCheckin('${c.id}')">${c.completed ? '✓' : ''}</div>
+          <div class="row-content" onclick="editCheckin('${c.id}')">
+            <div class="row-title">${escHtml(c.name)}</div>
+            ${c.note ? '<div class="row-subtitle">' + escHtml(c.note) + '</div>' : ''}
+          </div>
+          <div class="row-right">
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();resetCheckin('${c.id}')">重置</button>
+            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteCheckin('${c.id}')">删除</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+  html += '<div style="text-align:center;margin:12px 0 20px;"><button class="btn btn-outline btn-sm" onclick="addCheckin()">+ 新增打卡项</button></div>';
+
+  // ===== 生活日常提醒 =====
+  html += '<div class="section-subheader">🔔 生活日常提醒</div>';
+  html += '<div class="info-card"><div class="info-card-title">可自由添加私人提醒事项，无限新增</div><div class="info-card-tags"><div class="info-card-tag">📌 点击条目编辑</div><div class="info-card-tag">✓ 勾选标记完成</div><div class="info-card-tag">+ 无限新增</div></div></div>';
+  if (appData.reminders.length === 0) {
+    html += '<div class="empty-state" style="padding:20px;"><div class="empty-text">暂无提醒事项<br>点击下方 + 添加</div></div>';
+  } else {
+    html += '<div class="card" style="padding:0;">';
+    appData.reminders.sort((a,b) => b.createdAt - a.createdAt).forEach(r => {
+      html += `
+        <div class="row-item${r.completed ? ' done-item' : ''}">
+          <div class="row-check${r.completed ? ' checked' : ''}" onclick="event.stopPropagation();toggleReminder('${r.id}')">${r.completed ? '✓' : ''}</div>
+          <div class="row-content" onclick="editReminder('${r.id}')">
+            <div class="row-title">${escHtml(r.title)}</div>
+            ${r.note ? '<div class="row-subtitle">' + escHtml(r.note) + '</div>' : ''}
+          </div>
+          <div class="row-right">
+            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteReminder('${r.id}')">删除</button>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+  html += '<div class="fab"><button class="fab-btn" onclick="addReminder()">+</button></div>';
+
+  content.innerHTML = html;
+}
+
+// === APP 打卡 CRUD ===
+function toggleCheckin(id) {
+  const c = appData.appCheckins.find(x => x.id === id);
+  if (c) { c.completed = !c.completed; saveData(); renderCheckins(); showToast(c.completed ? '已打卡 ✓' : '已取消打卡'); }
+}
+function resetCheckin(id) {
+  const c = appData.appCheckins.find(x => x.id === id);
+  if (c) { c.completed = false; c.note = ''; saveData(); renderCheckins(); showToast('已重置打卡状态'); }
+}
+function addCheckin() {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增APP打卡项</div>
+    <div class="form-group">
+      <div class="form-label">打卡名称</div>
+      <input class="form-input" id="modName" placeholder="如：淘宝芭芭农场打卡">
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注（选填）</div>
+      <textarea class="form-textarea" id="modNote" placeholder="记录进度或备注..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modSave">保存</button>
+    </div>
+  `;
+  openModal(html, (d) => {
+    if (d && d.name) { appData.appCheckins.push({ id: generateId(), name: d.name, note: d.note || '', completed: false, createdAt: Date.now() }); saveData(); renderCheckins(); showToast('打卡项已添加'); }
+  });
+  setTimeout(() => { document.getElementById('modSave').onclick = () => { const n = document.getElementById('modName').value.trim(); if (!n) { showToast('请输入打卡名称'); return; } closeModal({ name: n, note: document.getElementById('modNote').value.trim() }); }; }, 100);
+}
+function editCheckin(id) {
+  const c = appData.appCheckins.find(x => x.id === id); if (!c) return;
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑打卡项</div>
+    <div class="form-group"><div class="form-label">打卡名称</div><input class="form-input" id="modName" value="${escAttr(c.name)}"></div>
+    <div class="form-group"><div class="form-label">备注</div><textarea class="form-textarea" id="modNote">${escHtml(c.note||'')}</textarea></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  openModal(html, (d) => { if (d && d.name) { c.name = d.name; c.note = d.note || ''; saveData(); renderCheckins(); showToast('已更新'); } });
+  setTimeout(() => { document.getElementById('modSave').onclick = () => { const n = document.getElementById('modName').value.trim(); if (!n) { showToast('请输入打卡名称'); return; } closeModal({ name: n, note: document.getElementById('modNote').value.trim() }); }; }, 100);
+}
+function deleteCheckin(id) { if (confirm('确定删除该打卡项吗？')) { appData.appCheckins = appData.appCheckins.filter(x => x.id !== id); saveData(); renderCheckins(); showToast('已删除'); } }
+
+function addReminder() {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增提醒事项</div>
+    <div class="form-group"><div class="form-label">提醒内容</div><input class="form-input" id="modTitle" placeholder="如：记得带伞、取快递"></div>
+    <div class="form-group"><div class="form-label">备注</div><textarea class="form-textarea" id="modNote" placeholder="详细说明..."></textarea></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  openModal(html, (d) => { if (d && d.title) { appData.reminders.push({ id: generateId(), title: d.title, note: d.note || '', completed: false, createdAt: Date.now() }); saveData(); renderCheckins(); showToast('提醒已添加'); } });
+  setTimeout(() => { document.getElementById('modSave').onclick = () => { const n = document.getElementById('modTitle').value.trim(); if (!n) { showToast('请输入提醒内容'); return; } closeModal({ title: n, note: document.getElementById('modNote').value.trim() }); }; }, 100);
+}
+function editReminder(id) {
+  const r = appData.reminders.find(x => x.id === id); if (!r) return;
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑提醒事项</div>
+    <div class="form-group"><div class="form-label">提醒内容</div><input class="form-input" id="modTitle" value="${escAttr(r.title)}"></div>
+    <div class="form-group"><div class="form-label">备注</div><textarea class="form-textarea" id="modNote">${escHtml(r.note||'')}</textarea></div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  openModal(html, (d) => { if (d && d.title) { r.title = d.title; r.note = d.note || ''; saveData(); renderCheckins(); showToast('已更新'); } });
+  setTimeout(() => { document.getElementById('modSave').onclick = () => { const n = document.getElementById('modTitle').value.trim(); if (!n) { showToast('请输入提醒内容'); return; } closeModal({ title: n, note: document.getElementById('modNote').value.trim() }); }; }, 100);
+}
+function toggleReminder(id) { const r = appData.reminders.find(x => x.id === id); if (r) { r.completed = !r.completed; saveData(); renderCheckins(); showToast(r.completed ? '已完成 ✓' : '已恢复'); } }
+function deleteReminder(id) { if (confirm('确定删除该提醒吗？')) { appData.reminders = appData.reminders.filter(x => x.id !== id); saveData(); renderCheckins(); showToast('已删除'); } }
+
+// ==================== Tab 5: 记账 ====================
+const financeCatIcons = {
+  '餐饮':'🍜','交通':'🚌','购物':'🛍️','住房':'🏠','娱乐':'🎮','医疗':'💊',
+  '工资':'💰','兼职':'💼','理财':'📈','其他':'📌','通讯':'📱','教育':'📚',
+  '宠物':'🐾','美容':'💄','服饰':'👚','零食':'🍪'
+};
+const financeCatColors = {
+  '餐饮':['#FF8C42','#FFB347'],'交通':['#4A90D9','#5BA3F0'],'购物':['#E065A1','#F08BB8'],'住房':['#A0725A','#C4907A'],
+  '娱乐':['#9B6BCC','#B889D9'],'医疗':['#E05A5A','#F07878'],'工资':['#4A9E5A','#6BC078'],'兼职':['#2BA89E','#4DC4BA'],
+  '理财':['#5A6BE0','#7889F0'],'其他':['#8D7B6D','#A89888'],'通讯':['#3AA8C8','#5BC4D9'],'教育':['#C8983A','#E0B058'],
+  '宠物':['#B07A4A','#CC9868'],'美容':['#D4609A','#E87BB8'],'服饰':['#8870C8','#A88DD9'],'零食':['#C8915A','#E0A878']
+};
+function getFinanceIcon(name){
+  return financeCatIcons[name] || '📌';
+}
+function getFinanceColor(name){
+  const c = financeCatColors[name] || ['#8D7B6D','#A89888'];
+  return 'linear-gradient(135deg,'+c[0]+' 0%,'+c[1]+' 100%)';
+}
+function renderFinance() {
+  const records = appData.financeRecords.sort((a,b) => b.createdAt - a.createdAt);
+  let totalIncome = 0, totalExpense = 0;
+  records.forEach(r => {
+    if (r.type === '收入') totalIncome += r.amount;
+    else totalExpense += r.amount;
+  });
+  const balance = totalIncome - totalExpense;
+
+  // 顶部小猪记账标题
+  let html = '<div class="finance-header">';
+  html += '<img class="finance-avatar" src="./app-icon.jpg" alt="">';
+  html += '<span class="finance-title">记账</span>';
+  html += '<span class="finance-greeting">记下每一笔</span>';
+  html += '</div>';
+
+  // 主卡片：本月结余 + 收入/支出
+  html += '<div class="finance-card">';
+  html += '<div class="finance-card-label">本月结余 (元)</div>';
+  html += '<div class="finance-card-amount">' + (balance >= 0 ? '' : '-') + Math.abs(balance).toFixed(2) + '</div>';
+  html += '<div class="finance-card-row">';
+  html += '<div class="finance-card-item"><div class="finance-card-item-label">收入</div><div class="finance-card-item-value income">+' + totalIncome.toFixed(2) + '</div></div>';
+  html += '<div class="finance-card-item"><div class="finance-card-item-label">支出</div><div class="finance-card-item-value expense">-' + totalExpense.toFixed(2) + '</div></div>';
+  html += '</div></div>';
+
+  // 快捷记账按钮
+  html += '<div class="finance-btn-row">';
+  html += '<button class="finance-btn finance-btn-expense" onclick="addFinanceRecord(\'支出\')">＋ 记支出</button>';
+  html += '<button class="finance-btn finance-btn-income" onclick="addFinanceRecord(\'收入\')">＋ 记收入</button>';
+  html += '</div>';
+
+  // 账单明细
+  html += '<div class="finance-records-title">📋 账单明细</div>';
+  if (records.length === 0) {
+    html += '<div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">暂无记账记录<br>点击上方按钮开始记账</div></div>';
+  } else {
+    html += '<div class="card" style="padding:0;">';
+    records.forEach(r => {
+      const isIncome = r.type === '收入';
+      const prefix = isIncome ? '+' : '-';
+      const amtClass = isIncome ? 'income' : 'expense';
+      html += `
+        <div class="finance-record-item" onclick="editFinanceRecord('${r.id}')">
+          <div class="finance-record-icon" style="background:${getFinanceColor(r.category)}">${getFinanceIcon(r.category)}</div>
+          <div class="finance-record-info">
+            <div class="finance-record-name">${escHtml(r.category)}</div>
+            <div class="finance-record-meta">${r.date} ${escHtml(r.note || '')}</div>
+          </div>
+          <div class="finance-record-amount ${amtClass}">${prefix}¥${r.amount.toFixed(2)}</div>
+        </div>`;
+    });
+    html += '</div>';
+  }
+
+  // 收支分类管理
+  html += '<div class="finance-records-title">🏷️ 收支分类管理</div>';
+  html += '<div class="card" style="padding:0;">';
+  appData.financeCategories.forEach(cat => {
+    const tagClass = cat.type === '收入' ? 'income' : 'expense';
+    html += `
+      <div class="finance-cat-row">
+        <div class="finance-cat-icon" style="background:${getFinanceColor(cat.name)}">${getFinanceIcon(cat.name)}</div>
+        <div class="finance-cat-name">${escHtml(cat.name)}</div>
+        <span class="finance-cat-tag ${tagClass}">${cat.type}</span>
+        <button class="btn btn-ghost btn-sm" onclick="editCategory('${cat.id}')">编辑</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCategory('${cat.id}')">删除</button>
+      </div>`;
+  });
+  html += '</div>';
+  html += '<div style="text-align:center;margin:8px 0 16px;"><button class="btn btn-outline btn-sm" onclick="addCategory()">+ 新增分类</button></div>';
+
+  content.innerHTML = html;
+}
+
+function addFinanceRecord(presetType) {
+  const today = new Date().toISOString().split('T')[0];
+  const catOptions = appData.financeCategories.map(c => `<option value="${c.id}">${c.name} (${c.type})</option>`).join('');
+  let type = presetType || '支出';
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增账单</div>
+    <div class="form-group">
+      <div class="form-label">日期</div>
+      <input type="date" class="form-input" id="modDate" value="${today}">
+    </div>
+    <div class="form-group">
+      <div class="form-label">类型</div>
+      <div class="segments">
+        <div class="segment${type==='支出'?' active':''}" data-val="支出" id="segExpense">支出</div>
+        <div class="segment${type==='收入'?' active':''}" data-val="收入" id="segIncome">收入</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">金额</div>
+      <input type="number" class="form-input amount-input" id="modAmount" placeholder="0.00" step="0.01" min="0">
+    </div>
+    <div class="form-group">
+      <div class="form-label">消费分类</div>
+      <select class="form-select" id="modCategory">${catOptions}</select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">备注</div>
+      <textarea class="form-textarea" id="modNote" placeholder="详细用途说明..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" id="modSave">保存</button>
+    </div>
+  `;
+  openModal(html, (d) => {
+    if (d) {
+      const cat = appData.financeCategories.find(c => c.id === d.category);
+      appData.financeRecords.push({
+        id: generateId(), date: d.date, type: d.type, amount: parseFloat(d.amount),
+        category: cat ? cat.name : '其他', categoryId: d.category,
+        note: d.note || '', createdAt: Date.now()
+      });
+      saveData(); renderFinance(); showToast('账单已添加');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('segExpense').onclick = function() { this.classList.add('active'); document.getElementById('segIncome').classList.remove('active'); type='支出'; };
+    document.getElementById('segIncome').onclick = function() { this.classList.add('active'); document.getElementById('segExpense').classList.remove('active'); type='收入'; };
+    document.getElementById('modSave').onclick = () => {
+      const amt = document.getElementById('modAmount').value;
+      const catId = document.getElementById('modCategory').value;
+      if (!amt || parseFloat(amt) <= 0) { showToast('请输入有效金额'); return; }
+      closeModal({ date: document.getElementById('modDate').value, type, amount: amt, category: catId, note: document.getElementById('modNote').value.trim() });
+    };
+  }, 100);
+}
+
+function editFinanceRecord(id) {
+  const r = appData.financeRecords.find(x => x.id === id); if (!r) return;
+  const catOptions = appData.financeCategories.map(c => `<option value="${c.id}" ${c.id===r.categoryId?'selected':''}>${c.name} (${c.type})</option>`).join('');
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑账单</div>
+    <div class="form-group"><div class="form-label">日期</div><input type="date" class="form-input" id="modDate" value="${r.date}"></div>
+    <div class="form-group"><div class="form-label">类型</div>
+      <div class="segments">
+        <div class="segment${r.type==='支出'?' active':''}" data-val="支出" id="segExpense">支出</div>
+        <div class="segment${r.type==='收入'?' active':''}" data-val="收入" id="segIncome">收入</div>
+      </div>
+    </div>
+    <div class="form-group"><div class="form-label">金额</div><input type="number" class="form-input amount-input" id="modAmount" value="${r.amount}" step="0.01" min="0"></div>
+    <div class="form-group"><div class="form-label">消费分类</div><select class="form-select" id="modCategory">${catOptions}</select></div>
+    <div class="form-group"><div class="form-label">备注</div><textarea class="form-textarea" id="modNote">${escHtml(r.note||'')}</textarea></div>
+    <div class="form-actions"><button class="btn btn-danger" onclick="closeModal();if(confirm('确定删除这笔账单吗？')){appData.financeRecords=appData.financeRecords.filter(x=>x.id!=='${r.id}');saveData();renderFinance();showToast('已删除');}">删除</button><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  let type = r.type;
+  openModal(html, (d) => {
+    if (d) {
+      const cat = appData.financeCategories.find(c => c.id === d.category);
+      r.date = d.date; r.type = d.type; r.amount = parseFloat(d.amount);
+      r.category = cat ? cat.name : '其他'; r.categoryId = d.category; r.note = d.note || '';
+      saveData(); renderFinance(); showToast('已更新');
+    }
+  });
+  setTimeout(() => {
+    document.getElementById('segExpense').onclick = function() { this.classList.add('active'); document.getElementById('segIncome').classList.remove('active'); type='支出'; };
+    document.getElementById('segIncome').onclick = function() { this.classList.add('active'); document.getElementById('segExpense').classList.remove('active'); type='收入'; };
+    document.getElementById('modSave').onclick = () => {
+      const amt = document.getElementById('modAmount').value;
+      if (!amt || parseFloat(amt) <= 0) { showToast('请输入有效金额'); return; }
+      closeModal({ date: document.getElementById('modDate').value, type, amount: amt, category: document.getElementById('modCategory').value, note: document.getElementById('modNote').value.trim() });
+    };
+  }, 100);
+}
+
+function deleteFinanceRecord(id) {
+  if (confirm('确定要删除这笔账单吗？')) {
+    appData.financeRecords = appData.financeRecords.filter(x => x.id !== id);
+    saveData(); renderFinance(); showToast('已删除');
+  }
+}
+
+function addCategory() {
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">新增收支分类</div>
+    <div class="form-group"><div class="form-label">分类名称</div><input class="form-input" id="modName" placeholder="如：通讯、教育、奖金"></div>
+    <div class="form-group"><div class="form-label">类型</div>
+      <div class="segments"><div class="segment active" data-val="支出" id="segExpense">支出</div><div class="segment" data-val="收入" id="segIncome">收入</div></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  let type = '支出';
+  openModal(html, (d) => { if (d && d.name) { appData.financeCategories.push({ id: generateId(), name: d.name, type: d.type }); saveData(); renderFinance(); showToast('分类已添加'); } });
+  setTimeout(() => {
+    document.getElementById('segExpense').onclick = function() { this.classList.add('active'); document.getElementById('segIncome').classList.remove('active'); type='支出'; };
+    document.getElementById('segIncome').onclick = function() { this.classList.add('active'); document.getElementById('segExpense').classList.remove('active'); type='收入'; };
+    document.getElementById('modSave').onclick = () => { const n = document.getElementById('modName').value.trim(); if (!n) { showToast('请输入分类名称'); return; } closeModal({ name: n, type }); };
+  }, 100);
+}
+
+function editCategory(id) {
+  const c = appData.financeCategories.find(x => x.id === id); if (!c) return;
+  const html = `
+    <div class="modal-close" onclick="closeModal()">✕</div>
+    <div class="modal-title">编辑分类</div>
+    <div class="form-group"><div class="form-label">分类名称</div><input class="form-input" id="modName" value="${escAttr(c.name)}"></div>
+    <div class="form-group"><div class="form-label">类型</div>
+      <div class="segments"><div class="segment${c.type==='支出'?' active':''}" data-val="支出" id="segExpense">支出</div><div class="segment${c.type==='收入'?' active':''}" data-val="收入" id="segIncome">收入</div></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-outline" onclick="closeModal()">取消</button><button class="btn btn-primary" id="modSave">保存</button></div>
+  `;
+  let type = c.type;
+  openModal(html, (d) => { if (d && d.name) { c.name = d.name; c.type = d.type; saveData(); renderFinance(); showToast('已更新'); } });
+  setTimeout(() => {
+    document.getElementById('segExpense').onclick = function() { this.classList.add('active'); document.getElementById('segIncome').classList.remove('active'); type='支出'; };
+    document.getElementById('segIncome').onclick = function() { this.classList.add('active'); document.getElementById('segExpense').classList.remove('active'); type='收入'; };
+    document.getElementById('modSave').onclick = () => { const n = document.getElementById('modName').value.trim(); if (!n) { showToast('请输入分类名称'); return; } closeModal({ name: n, type }); };
+  }, 100);
+}
+
+function deleteCategory(id) {
+  if (confirm('确定删除该分类吗？（已有账单的分类名不会受影响）')) {
+    appData.financeCategories = appData.financeCategories.filter(x => x.id !== id);
+    saveData(); renderFinance(); showToast('已删除');
+  }
+}
+
+// ==================== 工具函数 ====================
+function escHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ==================== 渲染调度（3大板块） ====================
+const renderFunctions = [renderWorkSection, renderCheckins, renderFinance];
+
+// ==================== 板块1：合并工作区（工作事项 + 开样管理 + 商品效期） ====================
+function renderWorkSection() {
+  let html = '<div class="section-header">工作内容</div>';
+
+  // === 子板块 A：工作事项 ===
+  html += renderWorkTasks();
+
+  // 分隔线
+  html += '<div class="section-divider"></div>';
+
+  // === 子板块 B：开样管理 ===
+  html += renderSamples();
+
+  // 分隔线
+  html += '<div class="section-divider"></div>';
+
+  // === 子板块 C：商品效期 ===
+  html += renderExpiryProducts();
+
+  content.innerHTML = html;
+}
+
+function renderCurrentView() {
+  renderFunctions[currentTab]();
+}
+
+// ==================== 初始化 ====================
+function init() {
+  loadData();
+
+  // Tab切换
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      switchTab(parseInt(this.dataset.tab));
+    });
+  });
+
+  // 点击遮罩关闭
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) closeModal();
+  });
+
+  // 每日重置打卡（检查日期变化）
+  const today = new Date().toDateString();
+  const lastReset = localStorage.getItem('kkv_checkin_reset_date');
+  if (lastReset !== today) {
+    appData.appCheckins.forEach(c => { c.completed = false; c.note = ''; });
+    localStorage.setItem('kkv_checkin_reset_date', today);
+    saveData();
+  }
+
+  // 初始渲染
+  switchTab(0);
+}
+
+// 启动
+document.addEventListener('DOMContentLoaded', init);
+
+// 关闭模态框的全局函数
+window.closeModal = closeModal;
+</script>
+</body>
+</html>
